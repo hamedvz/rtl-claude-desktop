@@ -1,0 +1,14 @@
+{
+  "name": "rtl-claude-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "راست‌چین‌سازی متن فارسی و نمایش با فونت وزیر در برنامه‌ی دسکتاپ Claude برای ویندوز",
+  "scripts": {
+    "patch": "node patcher/patch.js",
+    "unpatch": "node patcher/unpatch.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@electron/asar": "^4.2.0"
+  }
+}
