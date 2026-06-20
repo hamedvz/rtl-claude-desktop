@@ -42,6 +42,30 @@ function isClaudeAsar(asarPath) {
   }
 }
 
+// MSIX/Microsoft Store layout: C:\Program Files\WindowsApps\Claude_<ver>_<arch>__<id>\app\resources\app.asar
+function findAsarInWindowsApps() {
+  const windowsApps = path.join(
+    process.env.ProgramFiles || "C:\\Program Files",
+    "WindowsApps"
+  );
+  if (!fs.existsSync(windowsApps)) return [];
+  let entries;
+  try {
+    entries = fs.readdirSync(windowsApps, { withFileTypes: true });
+  } catch {
+    // WindowsApps is locked down by the system; readdir can fail without elevation.
+    return [];
+  }
+  const found = [];
+  for (const entry of entries) {
+    if (entry.isDirectory() && /^claude/i.test(entry.name)) {
+      const candidate = path.join(windowsApps, entry.name, "app", "resources", "app.asar");
+      if (fs.existsSync(candidate)) found.push(candidate);
+    }
+  }
+  return found;
+}
+
 function locateAppAsar(explicitPath) {
   if (explicitPath) {
     if (!fs.existsSync(explicitPath)) {
@@ -73,6 +97,7 @@ function locateAppAsar(explicitPath) {
     const found = findAsarInDir(path.join(localAppData, guess));
     if (found && !candidates.includes(found)) candidates.push(found);
   }
+  candidates.push(...findAsarInWindowsApps());
 
   const valid = candidates.filter(isClaudeAsar);
   if (valid.length === 0) {

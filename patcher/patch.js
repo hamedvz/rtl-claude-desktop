@@ -22,9 +22,21 @@ async function main() {
   console.log("نصب Claude Desktop پیدا شد:", asarPath);
 
   const bakPath = asarPath + ".bak";
-  if (!fs.existsSync(bakPath)) {
-    fs.copyFileSync(asarPath, bakPath);
-    console.log("نسخه‌ی اصلی (پشتیبان) ذخیره شد:", bakPath);
+  try {
+    if (!fs.existsSync(bakPath)) {
+      fs.copyFileSync(asarPath, bakPath);
+      console.log("نسخه‌ی اصلی (پشتیبان) ذخیره شد:", bakPath);
+    }
+  } catch (err) {
+    if (err.code === "EPERM" || err.code === "EACCES") {
+      throw new Error(
+        "اجازه‌ی نوشتن در مسیر نصب وجود ندارد.\n" +
+          "اگر Claude Desktop از مایکروسافت استور (WindowsApps) نصب شده، این پوشه حتی با دسترسی ادمین قفل است.\n" +
+          "این ابزار را با Command Prompt یا PowerShell با «Run as administrator» اجرا کن. اگر باز هم خطا گرفتی،\n" +
+          "نسخه‌ی WindowsApps را نمی‌توان به این روش پچ کرد و باید نسخه‌ی Squirrel (نصب از سایت Anthropic) را جایگزین کنی."
+      );
+    }
+    throw err;
   }
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rtl-claude-patch-"));
